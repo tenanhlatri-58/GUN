@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>GUNSHOP</title>
+  <style>
+    body {
+      background-color: #0f0f0f;
+      color: #f5f5f5;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #1a1a1a;
+      color: #ffb300;
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    h1 { margin: 0; font-size: 28px; }
+
+    .cart {
+      position: relative;
+      cursor: pointer;
+      background: #2c2c2c;
+      padding: 8px 15px;
+      border-radius: 25px;
+      color: #ffb300;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.3s;
+    }
+
+    .cart:hover { background: #333; }
+
+    .cart span {
+      background-color: #ffb300;
+      color: black;
+      border-radius: 50%;
+      padding: 3px 8px;
+      font-size: 14px;
+    }
+
+    .cart-items {
+      display: none;
+      position: absolute;
+      top: 45px;
+      right: 0;
+      background: #1e1e1e;
+      border: 1px solid #333;
+      border-radius: 8px;
+      width: 280px;
+      max-height: 320px;
+      overflow-y: auto;
+      box-shadow: 0 0 10px rgba(0,0,0,0.7);
+      padding: 10px;
+      color: #ffb300;
+      font-size: 14px;
+    }
+
+    .cart:hover .cart-items { display: block; }
+
+    .cart-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #444;
+      padding: 5px 0;
+    }
+
+    .cart-item img {
+      width: 40px;
+      height: 40px;
+      border-radius: 4px;
+      object-fit: cover;
+    }
+
+    .cart-item-info { flex-grow: 1; }
+
+    .cart-item-info p { margin: 0; font-size: 13px; }
+
+    .remove-btn {
+      background: none;
+      border: none;
+      color: #ff4444;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .remove-btn:hover { color: #ff0000; transform: scale(1.2); }
+
+    .total {
+      text-align: center;
+      color: #ffb300;
+      font-weight: bold;
+      margin-top: 10px;
+      border-top: 1px solid #555;
+      padding-top: 6px;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      padding: 20px;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .item {
+      background: #1a1a1a;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+      text-align: center;
+      padding: 12px;
+      transition: 0.3s;
+    }
+
+    .item:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(255,179,0,0.4);
+    }
+
+    .item img {
+      width: 100%;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+
+    .editable {
+      color: #ffb300;
+      font-weight: bold;
+      text-shadow: 0 0 3px black;
+    }
+
+    button {
+      background-color: #ffb300;
+      color: #000;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #ffaa00;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🔫 GUNSHOP</h1>
+    <div class="cart" id="cart">
+      🛒 Giỏ hàng: <span id="cart-count">0</span>
+      <div class="cart-items" id="cart-items"></div>
+    </div>
+  </header>
+
+  <div class="gallery" id="gallery"></div>
+
+  <script>
+    const products = [
+      { name: "AK-47", price: 30000000, img: "https://imgs.search.brave.com/aEin4zd57nDhxP064HfhAFEX74fVwvnFVIo5SfINL-U/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly90My5m/dGNkbi5uZXQvanBn/LzE2LzI1LzcxLzkw/LzM2MF9GXzE2MjU3/MTkwODFfOGxFeW1V/b0xJQmgzNzNoempL/OW02cTBmcERBRDRW/R0IuanBn" },
+      { name: "Desert Eagle", price: 20000000, img: "https://imgs.search.brave.com/-lNMWxkEmyUMwxP-YzxBBeJNLCOrT_gquULqTsgqcvI/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly93d3cu/c2h1dHRlcnN0b2Nr/LmNvbS9pbWFnZS1w/aG90by9kZXNlcnQt/ZWFnbGUtYWlyc29m/dC1ndW4tMjYwbnct/NDI3MTQ1MjQyLmpw/Zw" },
+      { name: "AN-94", price: 25000000, img: "https://imgs.search.brave.com/oPxloNsQ3lSiQsyNdicY4BLYlIr48bea8nf2uCnVLLE/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9wcmV2/aWV3LnJlZGQuaXQv/YW4tOTQtNS00NS1t/bS1uaWtvbm92LWFz/c2F1bHQtcmlmbGUt/bW9kLTE5ODctaS13/b3VsZC1saWtlLXYw/LWl1dm9weDlnMW00/ZTEuanBlZz93aWR0/aD02NDAmY3JvcD1z/bWFydCZhdXRvPXdl/YnAmcz1jMjVjYzc5/MGFlZDYzYWMzNmNh/M2ZiZDk2YjRiM2Ey/OWQzYmYyZWQ2" },
+      { name: "P-90", price: 35000000, img: "https://imgs.search.brave.com/vSu6AF0h0t__aCQiP5eLOb7zAqukUPHqWz1F97TbuMA/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly93d3cu/dGhlbmV3cmlmbGVt/YW4uY29tL3dwLWNv/bnRlbnQvdXBsb2Fk/cy8yMDIwLzA0L1BT/OTAtUDkwLTI0LTEw/MjR4NTc2LmpwZw" },
+      { name: "M249", price: 65000000, img: "https://imgs.search.brave.com/A2okRY88bW2lxkFmxTCO4I3j51sA9bvwIbbZFXpVn28/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9pLnBp/bmltZy5jb20vb3Jp/Z2luYWxzLzA0LzYy/L2YzLzA0NjJmM2Yx/MDE2ZTNkZWU3OGZk/NzM4ZjY5YjRmNGQ4/LmpwZw" },
+      { name: "MAGNUM44", price: 16000000, img: "https://imgs.search.brave.com/vnJXQL5lfMFXEB3QR614YVjKQQFvm2reOsgrX3py18Y/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly90aHVt/YnMuZHJlYW1zdGlt/ZS5jb20vYi9tYWdu/dW0tc3BlY2lhbC1y/ZXZvbHZlci1waXN0/b2wtaGFuZC1ndW4t/YmxhY2stYmFja2dy/b3VuZC0yNDE5MDY0/OTAuanBn" },
+      { name: "UMP-45", price: 29000000, img: "https://imgs.search.brave.com/T4sYm75OVelLr_V0Sff4Rb8_Viq0Pw9DpbL9trVCmxA/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9pLnBp/bmltZy5jb20vb3Jp/Z2luYWxzL2Y2L2E0/L2QyL2Y2YTRkMjI1/ZDhjNjZjYTVjNjM1/YmM5ZjRhM2M0YTk2/LmpwZw" },
+      { name: "MINI-UZI", price: 20000000, img: "https://imgs.search.brave.com/rmqKMmFxj-8scS3fUc00QXjgb2-qC-uYr0rWgKLzT_s/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9pLnBp/bmltZy5jb20vb3Jp/Z2luYWxzL2FmLzBl/LzM5L2FmMGUzOTEy/NThkZjNlYzM0MmUy/YTU1MTMzZDBiMmVl/LmpwZw" },
+      { name: "THOMPSON", price: 31000000, img: "https://imgs.search.brave.com/3eV8o-Xzt286dpuqu_IFiTXN86j1GazooFiiI5ZkF9I/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9tZWRp/YS5pc3RvY2twaG90/by5jb20vaWQvNTE0/MTEyNDMwL3Bob3Rv/L3Rob21wc29uLmpw/Zz9zPTYxMng2MTIm/dz0wJms9MjAmYz05/amd0T0w2cUVoUDFy/MTQ3U2QtdUgxeWN5/dDRCd2MtRTU0OWpG/dXRpMjRnPQ" },
+      { name: "Barrett M82", price: 100000000, img: "https://imgs.search.brave.com/c8RUvn3Wv6V69_Yz4DbTm4fCBoNJRWXy00anMyIS74k/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9waG90/by53ZWFwb25zeXN0/ZW1zLm5ldC9pbWFn/ZS9zLWNhcm91c2Vs/L2MtNjQwLTQwMC9u/LWZhX3NyX204Ml9w/MDUuanBnLy0tL2lt/Zy93cy9mYV9zcl9t/ODJfcDA1LmpwZw" }
+    ];
+
+    const gallery = document.getElementById("gallery");
+    const cartCount = document.getElementById("cart-count");
+    const cartItemsContainer = document.getElementById("cart-items");
+    let cart = [];
+
+    // Hiển thị sản phẩm
+    products.forEach(p => {
+      gallery.innerHTML += `
+        <div class="item">
+          <img src="${p.img}" alt="${p.name}">
+          <p class="editable">${p.name}</p>
+          <p class="editable">Giá: ${p.price.toLocaleString()}đ</p>
+          <button onclick="addToCart('${p.name}')">BUY NOW</button>
+        </div>
+      `;
+    });
+
+    // Thêm vào giỏ
+    function addToCart(name) {
+      const item = products.find(p => p.name === name);
+      cart.push(item);
+      cartCount.textContent = cart.length;
+      renderCart();
+    }
+
+    // Xóa sản phẩm khỏi giỏ
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      cartCount.textContent = cart.length;
+      renderCart();
+    }
+
+    // Hiển thị giỏ
+    function renderCart() {
+      let total = 0;
+      let html = "";
+      cart.forEach((item, i) => {
+        total += item.price;
+        html += `
+          <div class="cart-item">
+            <img src="${item.img}" alt="${item.name}">
+            <div class="cart-item-info">
+              <p>${i + 1}. ${item.name}</p>
+              <p>${item.price.toLocaleString()}đ</p>
+            </div>
+            <button class="remove-btn" onclick="removeFromCart(${i})">✖</button>
+          </div>
+        `;
+      });
+      html += `<div class="total">Tổng: ${total.toLocaleString()}đ</div>`;
+      cartItemsContainer.innerHTML = html;
+    }
+  </script>
+
+</body>
+</html>
+</html>
